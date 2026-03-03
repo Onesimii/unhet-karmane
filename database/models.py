@@ -10,6 +10,7 @@ class User(Base):
     id = Column(Integer, primary_key=True)
     telegram_id = Column(BigInteger, unique=True, nullable=False)
     username = Column(String, nullable=True)
+    currency = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     
     products = relationship("Product", back_populates="owner")
@@ -22,6 +23,8 @@ class Product(Base):
     name = Column(String, nullable=False)
     cost_price = Column(Float, nullable=False) # Себестоимость
     quantity = Column(Integer, default=0)
+    unit = Column(String, default="шт.")
+    photo_id = Column(String, nullable=True)
     owner_id = Column(Integer, ForeignKey("users.id"))
     
     owner = relationship("User", back_populates="products")
@@ -36,15 +39,11 @@ class Sale(Base):
     quantity = Column(Integer, nullable=False)
     sale_price = Column(Float, nullable=False)
     profit = Column(Float, nullable=False)
+    sale_currency = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     
-    product = relationship("Sale", back_populates="sales", viewonly=True) # Fixed relationship
+    product = relationship("Product", back_populates="sales")
     user = relationship("User", back_populates="sales")
-
-# Fixed the relationship above: Sale.product should point to Product.
-# Correcting Product/Sale relationships:
-Product.sales = relationship("Sale", back_populates="product")
-Sale.product = relationship("Product", back_populates="sales")
 
 class Expense(Base):
     __tablename__ = "expenses"
@@ -57,6 +56,7 @@ class Expense(Base):
     
     user = relationship("User", back_populates="expenses")
 
-User.expenses = relationship("Expense", back_populates="user")
-User.sales = relationship("Sale", back_populates="user")
+# Standardizing relationships on User model
 User.products = relationship("Product", back_populates="owner")
+User.sales = relationship("Sale", back_populates="user")
+User.expenses = relationship("Expense", back_populates="user")

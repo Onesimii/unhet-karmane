@@ -5,7 +5,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from config import BOT_TOKEN
 from database.db import init_db, async_session
-from handlers import start, add_product, warehouse, sales, reports, expenses
+from handlers import start, add_product, warehouse, sales, reports, expenses, profile
 from services.calculations import get_daily_user_stats
 from database.models import User
 from sqlalchemy import select
@@ -48,6 +48,7 @@ async def main():
     dp.include_router(sales.router)
     dp.include_router(reports.router)
     dp.include_router(expenses.router)
+    dp.include_router(profile.router)
 
     # Setup Scheduler
     scheduler = AsyncIOScheduler(timezone="Asia/Bishkek")
